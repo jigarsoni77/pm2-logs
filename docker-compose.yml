@@ -1,0 +1,27 @@
+version: '3'
+
+services:
+  pm2-logs:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: pm2-logs
+    restart: unless-stopped
+    ports:
+      - "${PORT:-4000}:4000"
+    volumes:
+      # Mount possible PM2 log directories
+      - ~/.pm2:/root/.pm2
+      - /var/log/pm2:/var/log/pm2
+      - /root/.pm2:/root/.pm2
+      # Add this volume if you're using PM2 in a custom location
+      # - /custom/path/to/pm2/logs:/custom/path/to/pm2/logs
+    environment:
+      - NODE_ENV=production
+      - PORT=4000
+      # PM2 logs path configuration
+      - PM2_LOGS_PATH=${PM2_LOGS_PATH:-/root/.pm2/logs}
+      # UI configuration
+      - DEFAULT_THEME=${DEFAULT_THEME:-light}
+    extra_hosts:
+      - "host.docker.internal:host-gateway" 
